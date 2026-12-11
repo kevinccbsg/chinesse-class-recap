@@ -2,6 +2,8 @@
 
 A Spotify-Wrapped-style recap of my 2026 Chinese classes, on the road to HSK 2.
 
+The stats (classes, words, sentences, word of the year) are computed from my raw class notes in `src/data/notes.txt`; the rest of the slide copy lives in `src/data/recap.ts`.
+
 ## Stack
 
 - [Vite+](https://viteplus.dev) (`vp`) · React · TypeScript · Tailwind CSS v4 · shadcn/ui

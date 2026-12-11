@@ -1,0 +1,98 @@
+import { expect, screenDom, twd, userEvent } from "twd-js";
+import { beforeEach, describe, it } from "twd-js/runner";
+
+const slideHeadings = [
+  "我的中文年 2026",
+  "31 August 2026",
+  "The numbers",
+  "邻居",
+  "My top 5 topics",
+  "Month by month",
+  "Grammar unlocked",
+  "Look inside the characters",
+  "HSK 2",
+  "Listening",
+  "谢谢老师！",
+];
+
+describe("Recap story", () => {
+  beforeEach(() => {
+    twd.clearRequestMockRules();
+    twd.clearComponentMocks();
+  });
+
+  it("should walk through every slide from the intro to the thank-you screen", async () => {
+    const user = userEvent.setup();
+    await twd.visit("/");
+
+    const intro = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });
+    twd.should(intro, "be.visible");
+    const previous = await screenDom.findByRole("button", { name: "Previous slide" });
+    twd.should(previous, "be.disabled");
+
+    for (const heading of slideHeadings.slice(1)) {
+      const next = await screenDom.findByRole("button", { name: "Next slide" });
+      await user.click(next);
+      const title = await screenDom.findByRole("heading", { level: 1, name: heading });
+      twd.should(title, "be.visible");
+    }
+
+    expect(screenDom.queryByRole("button", { name: "Next slide" })).to.equal(null);
+    const watchAgain = await screenDom.findByRole("button", { name: "Watch again" });
+    twd.should(watchAgain, "be.visible");
+    const goodbye = await screenDom.findByText("新年快乐！明年见！");
+    twd.should(goodbye, "be.visible");
+    await twd.url().should("contain.url", "?slide=11");
+  });
+
+  it("should show the numbers and the word of the year computed from the class notes", async () => {
+    const user = userEvent.setup();
+    await twd.visit("/?slide=3");
+
+    const classes = await screenDom.findByRole("group", { name: "14 classes" });
+    twd.should(classes, "be.visible");
+    const words = await screenDom.findByRole("group", { name: "313 words written down" });
+    twd.should(words, "be.visible");
+    const sentences = await screenDom.findByRole("group", { name: "128 example sentences" });
+    twd.should(sentences, "be.visible");
+
+    await user.click(await screenDom.findByRole("button", { name: "Next slide" }));
+    const word = await screenDom.findByRole("heading", { level: 1, name: "邻居" });
+    twd.should(word, "be.visible");
+    const meaning = await screenDom.findByText("lín jū · neighbor");
+    twd.should(meaning, "be.visible");
+    const count = await screenDom.findByText("Written down in 6 different classes.");
+    twd.should(count, "be.visible");
+  });
+
+  it("should move with the keyboard arrows and restart from the last slide", async () => {
+    const user = userEvent.setup();
+    await twd.visit("/?slide=11");
+
+    await user.click(await screenDom.findByRole("button", { name: "Watch again" }));
+    const intro = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });
+    twd.should(intro, "be.visible");
+    await twd.url().should("not.contain.url", "slide=");
+
+    await user.keyboard("{ArrowRight}");
+    const start = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[1] });
+    twd.should(start, "be.visible");
+    await twd.url().should("contain.url", "?slide=2");
+
+    await user.keyboard("{ArrowLeft}");
+    const back = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });
+    twd.should(back, "be.visible");
+  });
+
+  it("should open a slide from a direct link and fall back to the intro for unknown ones", async () => {
+    await twd.visit("/?slide=10");
+    const listening = await screenDom.findByRole("heading", { level: 1, name: "Listening" });
+    twd.should(listening, "be.visible");
+    const line = await screenDom.findByText("我听到了……一点儿。");
+    twd.should(line, "be.visible");
+
+    await twd.visit("/?slide=99");
+    const intro = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });
+    twd.should(intro, "be.visible");
+  });
+});

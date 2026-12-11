@@ -30,5 +30,7 @@ release. Add a tool name to select part of the graph. For example, run
 
 - Spotify-Wrapped-style recap of Chinese classes (gift for the teacher). SPA: React + Tailwind v4 + shadcn (radix-nova).
 - Dev server is pinned to **port 5180** (`vite.config.ts`, `twd.config.json`). Port 5173 is used by other local projects.
+- Content: raw class notes in `src/data/notes.txt` (pasted as-is from the user's notes, imported with `?raw`). `src/lib/notes.ts` parses them (dates, `汉字/pinyin/meaning` words, sentences) and computes the stats; hand-curated slide content lives in `src/data/recap.ts`. Slides: `src/components/recap/slides.tsx`. Current slide is kept in the URL (`?slide=N`, 1-based).
+- Page copy is in English + Chinese (the teacher teaches in English). Tone: student → teacher, friendly but sober (no hearts).
 - Tests use TWD (twd.dev): files `src/twd-tests/**/*.twd.test.ts`. Run with the dev server up: `vp run test:twd`; lint tests with `vp run lint:twd`.
 - CI: `.github/workflows/ci.yml` (vp check, twd-lint, build, TWD headless + step summary + report artifact). Label a PR `record` to get video clips of its changed TWD tests (`twd-record.yml`). Official BRIKEV twd-cli actions are NOT used: they call `npx`, which fails here because `devEngines` requires pnpm. Use `vp exec twd-cli`.
