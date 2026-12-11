@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: voidzero-dev/setup-vp@v1.22.1
+        with:
+          node-version: "24"
+          cache: true
+
+      - name: Check (format, lint, types)
+        run: vp check
+
+      - name: Lint TWD tests
+        run: vp exec twd-lint src
+
+      - name: Build
+        run: vp run build
+
+      - name: Start dev server
+        run: |
+          vp dev > dev-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://localhost:5180 && exit 0
+            sleep 1
+          done
+          echo "Dev server did not start" && cat dev-server.log && exit 1
+
+      - name: Run TWD tests
+        run: vp exec twd-cli run
+
+      - name: Upload TWD report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: twd-report
+          path: .twd/report
+          if-no-files-found: ignore
