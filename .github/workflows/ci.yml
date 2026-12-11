@@ -9,12 +9,25 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
+
+      # Chrome for twd-cli is downloaded by puppeteer's postinstall during `vp install`.
+      # Restore it first so the install can skip the download.
+      - name: Cache Puppeteer browsers
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-puppeteer-
 
       - uses: voidzero-dev/setup-vp@v1.22.1
         with:
@@ -32,7 +45,7 @@ jobs:
 
       - name: Start dev server
         run: |
-          vp dev > dev-server.log 2>&1 &
+          nohup vp dev > dev-server.log 2>&1 &
           for i in $(seq 1 60); do
             curl -s -o /dev/null http://localhost:5180 && exit 0
             sleep 1
@@ -42,6 +55,13 @@ jobs:
       - name: Run TWD tests
         run: vp exec twd-cli run
 
+      - name: TWD summary
+        if: always()
+        run: |
+          if [ -f .twd/report/run.json ]; then
+            vp exec twd-cli report .twd/report --format markdown >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload TWD report
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -49,3 +69,7 @@ jobs:
           name: twd-report
           path: .twd/report
           if-no-files-found: ignore
+
+      - name: Dev server log
+        if: failure()
+        run: cat dev-server.log || true

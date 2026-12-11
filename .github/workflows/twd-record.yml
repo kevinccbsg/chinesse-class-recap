@@ -1,0 +1,76 @@
+name: Record a PR's tests
+
+# Add the "record" label to a PR to get a video clip of the TWD tests it added or changed.
+on:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  record:
+    if: github.event.label.name == 'record'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # --changed-since needs history
+
+      - name: Cache Puppeteer browsers
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-puppeteer-
+
+      - uses: voidzero-dev/setup-vp@v1.22.1
+        with:
+          node-version: "24"
+          cache: true
+
+      # Puppeteer's screencast needs ffmpeg 8+; apt ships 6.x on ubuntu-24.04.
+      - name: Install ffmpeg 8
+        run: |
+          DEST="$RUNNER_TEMP/ffmpeg"
+          mkdir -p "$DEST"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz \
+            -o "$RUNNER_TEMP/ffmpeg.tar.xz"
+          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$DEST" --strip-components=1
+          echo "$DEST/bin" >> "$GITHUB_PATH"
+
+      - name: Start dev server
+        run: |
+          nohup vp dev > dev-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://localhost:5180 && exit 0
+            sleep 1
+          done
+          echo "Dev server did not start" && cat dev-server.log && exit 1
+
+      - name: Record changed tests
+        id: rec
+        continue-on-error: true # a clip is optional; the PR is not
+        run: vp exec twd-cli run --record --changed-since "${{ github.event.pull_request.base.sha }}"
+
+      - name: Upload recordings
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: twd-recording
+          path: .twd/report/recordings
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Comment on PR
+        if: steps.upload.outputs.artifact-url != ''
+        run: 'gh pr comment "$PR" --body "TWD recording of the changed tests: $URL"'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.upload.outputs.artifact-url }}

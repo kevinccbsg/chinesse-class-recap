@@ -8,6 +8,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
+    "*.twd.test.{ts,tsx}": "twd-lint --fix",
   },
   fmt: {},
   lint: {
