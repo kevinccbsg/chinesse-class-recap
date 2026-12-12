@@ -2,11 +2,11 @@ import { expect, screenDom, twd, userEvent } from "twd-js";
 import { beforeEach, describe, it } from "twd-js/runner";
 
 const slideHeadings = [
-  "我的中文年 2026",
+  "我们的中文课 2026",
   "31 August 2026",
   "The numbers",
   "邻居",
-  "My top 5 topics",
+  "Our top 5 topics",
   "Month by month",
   "Grammar unlocked",
   "Look inside the characters",
@@ -45,6 +45,20 @@ describe("Recap story", () => {
     await twd.url().should("contain.url", "?slide=11");
   });
 
+  it("should frame the start of the recap around our classes", async () => {
+    await twd.visit("/");
+    const subtitle = await screenDom.findByText("Our year of Chinese classes");
+    twd.should(subtitle, "be.visible");
+
+    await twd.visit("/?slide=2");
+    const kicker = await screenDom.findByText("Our first class");
+    twd.should(kicker, "be.visible");
+    const firstWord = await screenDom.findByText("The first word we wrote down:");
+    twd.should(firstWord, "be.visible");
+    const later = await screenDom.findByText("14 classes later, this is what we covered.");
+    twd.should(later, "be.visible");
+  });
+
   it("should show the numbers and the word of the year computed from the class notes", async () => {
     const user = userEvent.setup();
     await twd.visit("/?slide=3");
@@ -61,8 +75,9 @@ describe("Recap story", () => {
     twd.should(word, "be.visible");
     const meaning = await screenDom.findByText("lín jū · neighbor");
     twd.should(meaning, "be.visible");
-    const count = await screenDom.findByText("Written down in 6 different classes.");
+    const count = await screenDom.findByText("It came up in 6 different classes.");
     twd.should(count, "be.visible");
+    expect(screenDom.queryByText(/neighbours in Chinese/)).to.equal(null);
   });
 
   it("should move with the keyboard arrows and restart from the last slide", async () => {

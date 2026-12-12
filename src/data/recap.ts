@@ -12,8 +12,6 @@ export interface Example {
 /** Shown in the footer of the last slide. Leave null to hide it. */
 export const credit: string | null = null;
 
-export const wordOfTheYearJoke = "I now know more about my neighbours in Chinese than in Spanish.";
-
 export const topics = [
   { emoji: "🏠", name: "Home", words: ["客厅", "厨房", "卧室", "阳台", "花园"] },
   { emoji: "🍖", name: "Food", words: ["牛肉", "海鲜", "三文鱼", "蔬菜", "羊肉"] },

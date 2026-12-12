@@ -1,51 +1,42 @@
 import { Kicker, Stat, Title } from "@/components/recap/parts";
 import { formatDate } from "@/lib/format";
 import type { Slide } from "@/components/recap/story";
-import {
-  credit,
-  grammar,
-  listening,
-  months,
-  radicals,
-  stats,
-  topics,
-  wordOfTheYearJoke,
-} from "@/data/recap";
+import { credit, grammar, listening, months, radicals, stats, topics } from "@/data/recap";
 
 const top = stats.topWords[0];
 
 export const slides: Slide[] = [
   {
     id: "intro",
-    label: "My year in Chinese",
+    label: "Our year of Chinese classes",
     className: "bg-red-700 text-amber-50",
     content: (
       <>
         <p className="text-7xl" aria-hidden>
           🧧
         </p>
-        <Title>我的中文年 2026</Title>
-        <p className="text-xl font-semibold">My year in Chinese</p>
-        <p className="max-w-sm opacity-80">A small recap for 老师, on the road to HSK 2.</p>
+        <Title>我们的中文课 2026</Title>
+        <p className="text-xl font-semibold">Our year of Chinese classes</p>
+        <p className="max-w-sm opacity-80">A small recap of our classes, on the road to HSK 2.</p>
         <p className="text-sm opacity-60">Tap or use the arrows to continue →</p>
       </>
     ),
   },
   {
     id: "start",
-    label: "Where it started",
+    label: "Our first class",
     className: "bg-amber-400 text-stone-900",
     content: (
       <>
-        <Kicker>It all started on</Kicker>
+        <Kicker>Our first class</Kicker>
         <Title>{formatDate(stats.firstClassDate)}</Title>
-        <p className="text-lg">The very first word in my notes:</p>
+        <p className="text-lg">The first word we wrote down:</p>
         <p className="text-8xl font-black">{stats.firstWord.hanzi}</p>
         <p className="text-xl">
           {stats.firstWord.pinyin} · {stats.firstWord.meaning}
         </p>
         <p className="max-w-sm opacity-80">
-          We started outside. {stats.classCount} classes later, Chinese is getting in.
+          {stats.classCount} classes later, this is what we covered.
         </p>
       </>
     ),
@@ -74,25 +65,24 @@ export const slides: Slide[] = [
     className: "bg-rose-600 text-white",
     content: (
       <>
-        <Kicker>🏆 Word of the year</Kicker>
+        <Kicker>🏆 Our word of the year</Kicker>
         <Title>
           <span className="block text-8xl sm:text-9xl">{top.word.hanzi}</span>
         </Title>
         <p className="text-2xl font-semibold">
           {top.word.pinyin} · {top.word.meaning}
         </p>
-        <p className="text-lg">Written down in {top.classes} different classes.</p>
-        {top.word.hanzi === "邻居" && <p className="max-w-sm opacity-85">{wordOfTheYearJoke}</p>}
+        <p className="text-lg">It came up in {top.classes} different classes.</p>
       </>
     ),
   },
   {
     id: "topics",
-    label: "Top 5 topics",
+    label: "Our top 5 topics",
     className: "bg-teal-700 text-teal-50",
     content: (
       <>
-        <Title>My top 5 topics</Title>
+        <Title>Our top 5 topics</Title>
         <ol className="flex w-full flex-col gap-3 text-left">
           {topics.map((topic, i) => (
             <li key={topic.name} className="flex items-center gap-4 rounded-2xl bg-black/15 p-3">
@@ -191,7 +181,7 @@ export const slides: Slide[] = [
         <ol className="flex w-full items-start justify-between gap-2 text-sm">
           {[
             { label: "First class", detail: formatDate(stats.firstClassDate), done: true },
-            { label: `${stats.classCount} classes`, detail: "You are here", done: true },
+            { label: `${stats.classCount} classes`, detail: "We are here", done: true },
             { label: "HSK 2", detail: "2027", done: false },
           ].map((stop) => (
             <li key={stop.label} className="flex flex-1 flex-col items-center gap-2">
