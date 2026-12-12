@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { removeMockServiceWorker, twd } from "twd-js/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import istanbul from "vite-plugin-istanbul";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -43,6 +44,13 @@ export default defineConfig({
       position: "left",
     }),
     removeMockServiceWorker(),
+    istanbul({
+      include: "src/*",
+      exclude: ["node_modules", "**/*.twd.test.{ts,tsx}", "**/twd-tests/**"],
+      requireEnv: !process.env.CI,
+      extension: [".ts", ".tsx"],
+      checkProd: false, // keeps coverage on under `dev:ci`, which serves in production mode
+    }),
   ]),
   server: { port: 5180, strictPort: true },
   resolve: {

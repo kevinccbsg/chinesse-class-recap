@@ -43,9 +43,11 @@ jobs:
           tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$DEST" --strip-components=1
           echo "$DEST/bin" >> "$GITHUB_PATH"
 
+      # dev:ci serves in production mode (faster: no StrictMode double render),
+      # with CI=true so vite-plugin-istanbul instruments the code.
       - name: Start dev server
         run: |
-          nohup vp dev > dev-server.log 2>&1 &
+          nohup vp run dev:ci > dev-server.log 2>&1 &
           for i in $(seq 1 60); do
             curl -s -o /dev/null http://localhost:5180 && exit 0
             sleep 1

@@ -42,10 +42,11 @@ Commands (dev server running on 5180):
 - `vp run test:twd`: headless run with twd-cli. Use `vp exec twd-cli run --test "<name>"` to run a subset; read `.twd/report/run.json` after each run.
 - `vp run lint:twd`: twd-lint over the tests.
 - `vp check`: format, lint and type check.
+- CI mode: `vp run dev:ci` (production mode, istanbul on), then `vp run test:ci` and `vp run collect:coverage:text`. Keep `vp dev` for writing tests.
 
 ## CI
 
-- `.github/workflows/ci.yml`: `vp check`, twd-lint, build, then TWD headless against the dev server, with a step summary and a report artifact.
+- `.github/workflows/ci.yml`: `vp check`, twd-lint, build, then TWD headless against `dev:ci`, with a step summary (tests + coverage) and a report artifact.
 - Label a PR `record` to get video clips of its changed TWD tests (`twd-record.yml`).
 - The official BRIKEV twd-cli actions are not used because they call `npx`. Use `vp exec twd-cli`.
 

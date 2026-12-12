@@ -30,3 +30,7 @@ dist-ssr
 
 # TWD reports
 .twd/
+
+# Coverage
+.nyc_output/
+coverage/

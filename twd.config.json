@@ -1,5 +1,5 @@
 {
   "url": "http://localhost:5180",
-  "coverage": false,
+  "coverage": true,
   "navigationTimeout": 90000
 }
