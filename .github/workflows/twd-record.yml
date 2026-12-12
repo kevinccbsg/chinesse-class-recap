@@ -33,6 +33,14 @@ jobs:
           cache: true
 
       # Puppeteer's screencast needs ffmpeg 8+; apt ships 6.x on ubuntu-24.04.
+      # The runner has no CJK or colour emoji fonts: without them every 汉字
+      # in the video is an empty box.
+      - name: Install CJK and emoji fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+          fc-cache -f
+
       - name: Install ffmpeg 8
         run: |
           DEST="$RUNNER_TEMP/ffmpeg"
