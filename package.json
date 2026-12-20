@@ -10,7 +10,12 @@
     "preview": "vp preview",
     "prepare": "vp config",
     "test:twd": "twd-cli run",
-    "lint:twd": "twd-lint src"
+    "lint:twd": "twd-lint src",
+    "dev:ci": "CI=true NODE_ENV=production vp dev",
+    "test:ci": "twd-cli run",
+    "collect:coverage:text": "nyc report --reporter=text --temp-dir .nyc_output",
+    "collect:coverage:html": "nyc report --reporter=html --temp-dir .nyc_output",
+    "collect:coverage:lcov": "nyc report --reporter=lcov --temp-dir .nyc_output"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -30,11 +35,13 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "nyc": "^18.0.0",
     "twd-cli": "^1.14.0",
     "twd-js": "^1.15.1",
     "twd-lint": "^1.0.1",
     "typescript": "~7.0.2",
     "vite": "catalog:",
+    "vite-plugin-istanbul": "^9.0.1",
     "vite-plus": "catalog:"
   },
   "devEngines": {
