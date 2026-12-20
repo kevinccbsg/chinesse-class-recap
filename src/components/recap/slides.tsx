@@ -1,7 +1,15 @@
 import { Kicker, Stat, Title } from "@/components/recap/parts";
 import { formatDate } from "@/lib/format";
 import type { Slide } from "@/components/recap/story";
-import { credit, grammar, listening, months, radicals, stats, topics } from "@/data/recap";
+import {
+  credit,
+  grammar,
+  listeningDialogue,
+  listeningPromise,
+  months,
+  stats,
+  topics,
+} from "@/data/recap";
 
 const top = stats.topWords[0];
 
@@ -141,33 +149,6 @@ export const slides: Slide[] = [
     ),
   },
   {
-    id: "radicals",
-    label: "Teacher's favourite trick",
-    className: "bg-amber-50 text-stone-900",
-    content: (
-      <>
-        <Kicker>老师's favourite trick</Kicker>
-        <Title>Look inside the characters</Title>
-        <ul className="grid w-full grid-cols-2 gap-3">
-          {radicals.map((r) => (
-            <li
-              key={r.part}
-              className="flex flex-col items-center gap-1 rounded-2xl border-2 border-red-700/20 p-4"
-            >
-              <span
-                className={`font-black whitespace-nowrap text-red-700 ${r.part.length > 1 ? "text-4xl" : "text-5xl"}`}
-              >
-                {r.part}
-              </span>
-              <span className="text-sm opacity-75">{r.hint}</span>
-              <span className="text-lg font-semibold">{r.words.join(" · ")}</span>
-            </li>
-          ))}
-        </ul>
-      </>
-    ),
-  },
-  {
     id: "hsk2",
     label: "Next stop: HSK 2",
     className: "bg-emerald-800 text-emerald-50",
@@ -214,15 +195,29 @@ export const slides: Slide[] = [
         </p>
         <Kicker>My biggest rival of 2026</Kicker>
         <Title>Listening</Title>
-        <ul className="flex flex-col gap-4">
-          {listening.map((line) => (
-            <li key={line.hanzi}>
-              <p className="text-xl font-bold text-balance">{line.hanzi}</p>
+        <ul className="flex w-full flex-col gap-3">
+          {listeningDialogue.map((line) => (
+            <li
+              key={line.hanzi}
+              className={
+                line.speaker === "老师"
+                  ? "max-w-[80%] self-start rounded-2xl rounded-bl-sm bg-white/10 px-4 py-3 text-left"
+                  : "max-w-[80%] self-end rounded-2xl rounded-br-sm bg-amber-300 px-4 py-3 text-right text-stone-900"
+              }
+            >
+              <p className="text-xs font-bold opacity-60">{line.speaker}</p>
+              <p className="text-2xl font-bold">{line.hanzi}</p>
               <p className="text-sm opacity-70">{line.pinyin}</p>
               <p className="text-sm opacity-90">{line.english}</p>
             </li>
           ))}
         </ul>
+        <p className="text-sm opacity-70">Every class, the same answer.</p>
+        <div>
+          <p className="text-lg font-bold text-balance">{listeningPromise.hanzi}</p>
+          <p className="text-sm opacity-70">{listeningPromise.pinyin}</p>
+          <p className="text-sm opacity-90">{listeningPromise.english}</p>
+        </div>
       </>
     ),
   },

@@ -86,24 +86,24 @@ export const grammar: { pattern: string; example: Example }[] = [
   },
 ];
 
-export const radicals = [
-  { part: "土", hint: "earth, the ground of every 场", words: ["飞机场", "运动场", "市场"] },
-  { part: "木", hint: "one tree is wood, three make a forest", words: ["木", "林", "森林"] },
-  { part: "云", hint: "the cloud hiding in", words: ["运动", "会"] },
-  { part: "力 + 口", hint: "strength plus mouth makes", words: ["加"] },
-] as const;
-
-export const listening: Example[] = [
-  { hanzi: "老师说了很多……", pinyin: "Lǎo shī shuō le hěn duō…", english: "Teacher said a lot…" },
+/** The question 老师 asked in every class, and the answer I always gave. */
+export const listeningDialogue: (Example & { speaker: "老师" | "我" })[] = [
   {
-    hanzi: "我听到了……一点儿。",
-    pinyin: "Wǒ tīng dào le… yī diǎnr.",
-    english: "I caught… a little bit.",
+    speaker: "老师",
+    hanzi: "你明白了吗？",
+    pinyin: "Nǐ míng bai le ma?",
+    english: "Did you understand?",
   },
   {
-    hanzi: "听力还是很难，但是我会多听多说。",
-    pinyin: "Tīng lì hái shì hěn nán, dàn shì wǒ huì duō tīng duō shuō.",
-    english: "Listening is still hard, but I'll listen more and speak more.",
+    speaker: "我",
+    hanzi: "我明白一些。",
+    pinyin: "Wǒ míng bai yī xiē.",
+    english: "I understood some of it.",
   },
-  { hanzi: "慢慢来！加油！", pinyin: "Màn màn lái! Jiā yóu!", english: "One step at a time!" },
 ];
+
+export const listeningPromise: Example = {
+  hanzi: "听力还是很难，但是我会多听多说。",
+  pinyin: "Tīng lì hái shì hěn nán, dàn shì wǒ huì duō tīng duō shuō.",
+  english: "Listening is still hard, but I'll listen more and speak more.",
+};

@@ -9,7 +9,6 @@ const slideHeadings = [
   "Our top 5 topics",
   "Month by month",
   "Grammar unlocked",
-  "Look inside the characters",
   "HSK 2",
   "Listening",
   "谢谢老师！",
@@ -42,7 +41,7 @@ describe("Recap story", () => {
     twd.should(watchAgain, "be.visible");
     const goodbye = await screenDom.findByText("新年快乐！明年见！");
     twd.should(goodbye, "be.visible");
-    await twd.url().should("contain.url", "?slide=11");
+    await twd.url().should("contain.url", "?slide=10");
   });
 
   it("should frame the start of the recap around our classes", async () => {
@@ -99,7 +98,7 @@ describe("Recap story", () => {
 
   it("should move with the keyboard arrows and restart from the last slide", async () => {
     const user = userEvent.setup();
-    await twd.visit("/?slide=11");
+    await twd.visit("/?slide=10");
 
     await user.click(await screenDom.findByRole("button", { name: "Watch again" }));
     const intro = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });
@@ -117,11 +116,14 @@ describe("Recap story", () => {
   });
 
   it("should open a slide from a direct link and fall back to the intro for unknown ones", async () => {
-    await twd.visit("/?slide=10");
+    await twd.visit("/?slide=9");
     const listening = await screenDom.findByRole("heading", { level: 1, name: "Listening" });
     twd.should(listening, "be.visible");
-    const line = await screenDom.findByText("我听到了……一点儿。");
-    twd.should(line, "be.visible");
+    const question = await screenDom.findByText("你明白了吗？");
+    twd.should(question, "be.visible");
+    const answer = await screenDom.findByText("我明白一些。");
+    twd.should(answer, "be.visible");
+    expect(screenDom.queryByText("我听到了……一点儿。")).to.equal(null);
 
     await twd.visit("/?slide=99");
     const intro = await screenDom.findByRole("heading", { level: 1, name: slideHeadings[0] });

@@ -21,7 +21,7 @@ A Spotify-Wrapped-style story that recaps a year of one-to-one Chinese classes (
 
 - `src/data/notes.txt`: the raw class notes, pasted as-is, imported with `?raw`.
 - `src/lib/notes.ts`: parses the notes (dates, `汉字/pinyin/meaning` words, sentences) and computes the stats. The numbers on the slides come from here; never hard-code them.
-- `src/data/recap.ts`: hand-picked content (topics, months, grammar, radicals, listening lines, credit).
+- `src/data/recap.ts`: hand-picked content (topics, months, grammar, listening dialogue, credit).
 - `src/components/recap/slides.tsx`: the slides. `story.tsx` handles navigation; the current slide is kept in the URL (`?slide=N`, 1-based).
 
 ## Tests: TWD first
