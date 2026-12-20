@@ -55,7 +55,7 @@ describe("Recap story", () => {
     twd.should(kicker, "be.visible");
     const firstWord = await screenDom.findByText("The first word we wrote down:");
     twd.should(firstWord, "be.visible");
-    const later = await screenDom.findByText("14 classes later, this is what we covered.");
+    const later = await screenDom.findByText("15 classes later, this is what we covered.");
     twd.should(later, "be.visible");
   });
 
@@ -63,11 +63,11 @@ describe("Recap story", () => {
     const user = userEvent.setup();
     await twd.visit("/?slide=3");
 
-    const classes = await screenDom.findByRole("group", { name: "14 classes" });
+    const classes = await screenDom.findByRole("group", { name: "15 classes" });
     twd.should(classes, "be.visible");
-    const words = await screenDom.findByRole("group", { name: "313 words written down" });
+    const words = await screenDom.findByRole("group", { name: "338 words written down" });
     twd.should(words, "be.visible");
-    const sentences = await screenDom.findByRole("group", { name: "128 example sentences" });
+    const sentences = await screenDom.findByRole("group", { name: "136 example sentences" });
     twd.should(sentences, "be.visible");
 
     await user.click(await screenDom.findByRole("button", { name: "Next slide" }));
@@ -78,6 +78,23 @@ describe("Recap story", () => {
     const count = await screenDom.findByText("It came up in 6 different classes.");
     twd.should(count, "be.visible");
     expect(screenDom.queryByText(/neighbours in Chinese/)).to.equal(null);
+  });
+
+  it("should include the last class of the year in the topics and the timeline", async () => {
+    const user = userEvent.setup();
+    await twd.visit("/?slide=3");
+    const range = await screenDom.findByText("From 31 August 2026 to 15 December 2026");
+    twd.should(range, "be.visible");
+
+    await twd.visit("/?slide=5");
+    const transport = await screenDom.findByText("Getting around");
+    twd.should(transport, "be.visible");
+    const transportWords = await screenDom.findByText("出租车 · 地铁 · 火车 · 高铁 · 自行车");
+    twd.should(transportWords, "be.visible");
+
+    await user.click(await screenDom.findByRole("button", { name: "Next slide" }));
+    const december = await screenDom.findByText("Food, health and getting around the city");
+    twd.should(december, "be.visible");
   });
 
   it("should move with the keyboard arrows and restart from the last slide", async () => {

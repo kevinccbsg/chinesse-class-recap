@@ -17,7 +17,7 @@ export const topics = [
   { emoji: "🍖", name: "Food", words: ["牛肉", "海鲜", "三文鱼", "蔬菜", "羊肉"] },
   { emoji: "🏥", name: "Health", words: ["医院", "医生", "护士", "生病", "药店"] },
   { emoji: "📍", name: "Places with 场", words: ["飞机场", "运动场", "市场", "商场", "操场"] },
-  { emoji: "🎨", name: "Colours", words: ["红", "绿", "蓝", "黄", "黑"] },
+  { emoji: "🚕", name: "Getting around", words: ["出租车", "地铁", "火车", "高铁", "自行车"] },
 ] as const;
 
 export const months = [
@@ -38,8 +38,8 @@ export const months = [
   },
   {
     month: "December",
-    theme: "Supermarket, food and staying healthy",
-    words: ["超市", "蔬菜", "健康", "游泳池"],
+    theme: "Food, health and getting around the city",
+    words: ["蔬菜", "健康", "出租车", "坐地铁"],
   },
 ] as const;
 
