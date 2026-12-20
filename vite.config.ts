@@ -52,6 +52,9 @@ export default defineConfig({
       checkProd: false, // keeps coverage on under `dev:ci`, which serves in production mode
     }),
   ]),
+  // Relative asset URLs: the app has no routes (only ?slide=N), so the build
+  // works from any folder, e.g. a GitHub Pages project site at /<repo>/.
+  base: "./",
   server: { port: 5180, strictPort: true },
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "./src") },
