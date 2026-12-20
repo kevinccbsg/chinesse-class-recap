@@ -47,6 +47,7 @@ Commands (dev server running on 5180):
 ## CI
 
 - `.github/workflows/ci.yml`: `vp check`, twd-lint, build, then TWD headless against `dev:ci`, with a step summary (tests + coverage) and a report artifact.
+- `.github/workflows/deploy.yml`: after a green CI on `main`, builds and publishes to GitHub Pages (https://kevinccbsg.github.io/chinesse-class-recap/). `base: "./"` in `vite.config.ts` keeps assets working under `/<repo>/`.
 - Label a PR `record` to get video clips of its changed TWD tests (`twd-record.yml`).
 - The official BRIKEV twd-cli actions are not used because they call `npx`. Use `vp exec twd-cli`.
 
