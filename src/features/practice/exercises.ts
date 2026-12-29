@@ -1,7 +1,11 @@
 export interface Exercise {
+  /** Identifies the exercise in the saved progress, so it must be unique and stable. */
+  id: string;
+  /** Dictation: the answer is heard, and the prompt is only shown with the solution. */
+  dictation?: boolean;
   /** What the student reads, in Spanish. */
   prompt: string;
-  /** The model answer. Also identifies the exercise in the saved progress, so keep it unique. */
+  /** The model answer. */
   answer: string;
   pinyin: string;
   /** Other answers that are just as right. */
@@ -10,7 +14,7 @@ export interface Exercise {
 
 export interface Unit {
   id: string;
-  kind: "grammar" | "words";
+  kind: "listening" | "grammar" | "words";
   title: string;
   /** The pattern to remember, shown while practising. */
   rule: string;
@@ -22,9 +26,9 @@ const ex = (
   answer: string,
   pinyin: string,
   ...alternatives: string[]
-): Exercise => ({ prompt, answer, pinyin, alternatives });
+): Exercise => ({ id: answer, prompt, answer, pinyin, alternatives });
 
-export const units: Unit[] = [
+const writtenUnits: Unit[] = [
   {
     id: "orden",
     kind: "grammar",
@@ -878,4 +882,25 @@ export const units: Unit[] = [
       ex("naranja (color)", "橙色", "chéngsè"),
     ],
   },
+];
+
+const sentences = writtenUnits.filter((u) => u.kind === "grammar").flatMap((u) => u.exercises);
+const hanziCount = ({ answer }: Exercise) => answer.replace(/[^\p{Script=Han}]/gu, "").length;
+
+/** The grammar sentences again, by ear, from `min` to `max` characters long. */
+const dictation = (id: string, title: string, min: number, max: number): Unit => ({
+  id,
+  kind: "listening",
+  title,
+  rule: "Escucha y escribe lo que oyes. 他 y 她 suenan igual: valen las dos.",
+  exercises: sentences
+    .filter((e) => hanziCount(e) >= min && hanziCount(e) <= max)
+    .map((e) => ({ ...e, id: `dictado:${e.answer}`, dictation: true, alternatives: [] })),
+});
+
+export const units: Unit[] = [
+  dictation("d-cortas", "Dictado: frases cortas", 1, 7),
+  dictation("d-medias", "Dictado: frases medias", 8, 10),
+  dictation("d-largas", "Dictado: frases largas", 11, Infinity),
+  ...writtenUnits,
 ];

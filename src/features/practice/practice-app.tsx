@@ -15,9 +15,7 @@ export function PracticeApp() {
   const unitId = useLocation().searchParams.get("unit");
   const { progress, mark, reset } = useProgress();
   const unit = units.find((u) => u.id === unitId);
-  const failed = units
-    .flatMap(toItems)
-    .filter(({ exercise }) => progress[exercise.answer] === "fail");
+  const failed = units.flatMap(toItems).filter(({ exercise }) => progress[exercise.id] === "fail");
 
   return (
     <div className="min-h-dvh bg-stone-50 text-stone-900">
@@ -64,6 +62,7 @@ function Home({ progress, failedCount }: { progress: Progress; failedCount: numb
         </Button>
       )}
 
+      <UnitList title="Escucha" kind="listening" progress={progress} />
       <UnitList title="Gramática" kind="grammar" progress={progress} />
       <UnitList title="Palabras" kind="words" progress={progress} />
     </>
@@ -79,7 +78,7 @@ function UnitList(props: { title: string; kind: Unit["kind"]; progress: Progress
           .filter((unit) => unit.kind === props.kind)
           .map((unit) => {
             const total = unit.exercises.length;
-            const done = unit.exercises.filter((e) => props.progress[e.answer] === "ok").length;
+            const done = unit.exercises.filter((e) => props.progress[e.id] === "ok").length;
             return (
               <li key={unit.id}>
                 <button

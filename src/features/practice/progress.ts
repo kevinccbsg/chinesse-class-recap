@@ -4,7 +4,7 @@ import type { Exercise } from "./exercises";
 export const STORAGE_KEY = "zh-practice:v1";
 
 export type Mark = "ok" | "fail";
-/** Last result of each exercise, by its model answer. Missing means not tried yet. */
+/** Last result of each exercise, by its id. Missing means not tried yet. */
 export type Progress = Record<string, Mark | undefined>;
 
 function load(): Progress {
@@ -25,9 +25,9 @@ export function useProgress() {
 
   return {
     progress,
-    mark: (exercise: Exercise, result: Mark) => save({ ...progress, [exercise.answer]: result }),
+    mark: (exercise: Exercise, result: Mark) => save({ ...progress, [exercise.id]: result }),
     reset: (exercises: Exercise[]) => {
-      const cleared = new Set(exercises.map((e) => e.answer));
+      const cleared = new Set(exercises.map((e) => e.id));
       save(Object.fromEntries(Object.entries(progress).filter(([key]) => !cleared.has(key))));
     },
   };
