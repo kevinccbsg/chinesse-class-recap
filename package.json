@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "tsc -b && vp build",
+    "build": "tsc -b && vp build && node scripts/build-sw.mjs",
     "lint": "vp lint",
     "preview": "vp preview",
     "prepare": "vp config",
@@ -36,13 +36,14 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "nyc": "^18.0.0",
-    "twd-cli": "^1.14.0",
+    "twd-cli": "^1.17.0",
     "twd-js": "^1.19.0",
     "twd-lint": "^1.0.1",
     "typescript": "~7.0.2",
     "vite": "catalog:",
     "vite-plugin-istanbul": "^9.0.1",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "workbox-build": "^7.4.1"
   },
   "devEngines": {
     "packageManager": {

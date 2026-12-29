@@ -2,7 +2,7 @@
 
 ## What this repo is
 
-A Spotify-Wrapped-style story that recaps a year of one-to-one Chinese classes (2026, on the road to HSK 2). It is a thank-you and Happy New Year gift from a student to their teacher: full-screen slides, one idea per slide. It is not a flashcard or study tool.
+A Spotify-Wrapped-style story that recaps a year of one-to-one Chinese classes (2026, on the road to HSK 2). It is a thank-you and Happy New Year gift from a student to their teacher: full-screen slides, one idea per slide. The recap is not a flashcard or study tool; that is the separate practice app at `/app/`.
 
 ### Content and tone
 
@@ -23,6 +23,13 @@ A Spotify-Wrapped-style story that recaps a year of one-to-one Chinese classes (
 - `src/lib/notes.ts`: parses the notes (dates, `汉字/pinyin/meaning` words, sentences) and computes the stats. The numbers on the slides come from here; never hard-code them.
 - `src/data/recap.ts`: hand-picked content (topics, months, grammar, listening dialogue, credit).
 - `src/components/recap/slides.tsx`: the slides. `story.tsx` handles navigation; the current slide is kept in the URL (`?slide=N`, 1-based).
+
+### Practice app (`/app/`)
+
+- Mobile-only PWA for the student: read a sentence or word in Spanish, type it in Chinese, see the wrong characters. UI copy is in Spanish. The tone rules above are for the recap only.
+- `src/features/practice/`: `exercises.ts` (hand-written content), `check-answer.ts` (character diff), `progress.ts` (localStorage), `session.tsx` and `practice-app.tsx` (UI, current unit in `?unit=`).
+- An exercise is identified by its `answer` in the saved progress: keep answers unique, and add other valid translations as alternatives.
+- Offline: `scripts/build-sw.mjs` runs after the build and writes `dist/app/sw.js`, which only controls `/app/`. There is no service worker in dev; use `vp run build` and `vp preview` to try it.
 
 ## Tests: TWD first
 
