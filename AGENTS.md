@@ -28,7 +28,8 @@ A Spotify-Wrapped-style story that recaps a year of one-to-one Chinese classes (
 
 - Mobile-only PWA for the student: read a sentence or word in Spanish, type it in Chinese, see the wrong characters. UI copy is in Spanish. The tone rules above are for the recap only.
 - `src/features/practice/`: `exercises.ts` (hand-written content), `check-answer.ts` (character diff), `progress.ts` (localStorage), `session.tsx` and `practice-app.tsx` (UI, current unit in `?unit=`).
-- An exercise is identified by its `answer` in the saved progress: keep answers unique, and add other valid translations as alternatives.
+- An exercise is identified by its `id` in the saved progress, which is its `answer` (`dictado:` + answer in dictations): keep answers unique, and add other valid translations as alternatives.
+- Dictations reuse the grammar sentences, read by the phone's own Chinese voice (`speak.ts`, Web Speech API).
 - Offline: `scripts/build-sw.mjs` runs after the build and writes `dist/app/sw.js`, which only controls `/app/`. There is no service worker in dev; use `vp run build` and `vp preview` to try it.
 
 ## Tests: TWD first

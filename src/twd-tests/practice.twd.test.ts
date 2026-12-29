@@ -95,4 +95,53 @@ describe("Practice app", () => {
     twd.should(await screenDom.findByText(first.prompt), "be.visible");
     twd.should(await screenDom.findByText(`1 / ${unit.exercises.length}`), "be.visible");
   });
+
+  it("should dictate a sentence, slower if asked, and check what I heard", async () => {
+    const user = userEvent.setup();
+    const spoken: { text: string; lang: string; rate: number }[] = [];
+    let voices: { lang: string }[] = [];
+    const synth = window.speechSynthesis;
+    // Own properties hide the browser's methods until they are deleted.
+    Object.assign(synth, {
+      getVoices: () => voices,
+      speak: ({ text, lang, rate }: SpeechSynthesisUtterance) => spoken.push({ text, lang, rate }),
+    });
+
+    try {
+      await twd.visit("/app/");
+      await user.click(await screenDom.findByRole("button", { name: /^Dictado: frases cortas/ }));
+      await user.click(await screenDom.findByRole("button", { name: "Escuchar" }));
+      await user.click(await screenDom.findByRole("button", { name: "Despacio" }));
+      expect(spoken.map((s) => s.text)).to.deep.equal(["我在家工作。", "我在家工作。"]);
+      expect(spoken[0].lang).to.equal("zh-CN");
+      expect(spoken[1].rate).to.be.lessThan(spoken[0].rate);
+      // The meaning would give the sentence away.
+      expect(screenDom.queryByText("Trabajo en casa.")).to.equal(null);
+
+      await user.type(await answerField(), "我在家工作");
+      await user.click(await screenDom.findByRole("button", { name: "Comprobar" }));
+      twd.should(await screenDom.findByText("¡Bien!"), "be.visible");
+      twd.should(await screenDom.findByText("Trabajo en casa."), "be.visible");
+
+      // The next one plays by itself, and 他 / 她 sound the same.
+      await user.click(await screenDom.findByRole("button", { name: "Siguiente" }));
+      expect(spoken.at(-1)!.text).to.equal("她在医院工作。");
+      await user.type(await answerField(), "他在医院工作");
+      await user.click(await screenDom.findByRole("button", { name: "Comprobar" }));
+      twd.should(await screenDom.findByText("¡Bien!"), "be.visible");
+
+      // Dictation has its own progress, apart from the translation of the same sentence.
+      await user.click(await screenDom.findByRole("button", { name: "Volver" }));
+      const translation = await screenDom.findByRole("button", { name: /^El orden al revés/ });
+      twd.should(translation, "contain.text", "0/10");
+
+      voices = [{ lang: "en-US" }];
+      await user.click(await screenDom.findByRole("button", { name: /^Dictado: frases cortas/ }));
+      await user.click(await screenDom.findByRole("button", { name: "Escuchar" }));
+      twd.should(await screenDom.findByText(/no tiene una voz en chino/), "be.visible");
+    } finally {
+      Reflect.deleteProperty(synth, "getVoices");
+      Reflect.deleteProperty(synth, "speak");
+    }
+  });
 });

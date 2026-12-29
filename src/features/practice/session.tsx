@@ -1,11 +1,12 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Turtle, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { checkAnswer, type MarkedChar, type Result } from "./check-answer";
 import type { Exercise } from "./exercises";
 import type { Mark, Progress } from "./progress";
+import { speak, stopSpeaking, type VoiceStatus } from "./speak";
 
 export interface Item {
   exercise: Exercise;
@@ -24,7 +25,7 @@ interface SessionProps {
 
 /** What is left to get right: not tried yet first, then the mistakes. */
 function pending(items: Item[], progress: Progress) {
-  const withMark = (mark?: Mark) => items.filter((i) => progress[i.exercise.answer] === mark);
+  const withMark = (mark?: Mark) => items.filter((i) => progress[i.exercise.id] === mark);
   return [...withMark(undefined), ...withMark("fail")];
 }
 
@@ -38,7 +39,10 @@ export function Session({ title, items, progress, onMark, onReset, onExit }: Ses
   const [right, setRight] = useState(0);
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [voice, setVoice] = useState<VoiceStatus>("ok");
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => stopSpeaking, []);
 
   const item = queue.at(index);
 
@@ -67,6 +71,9 @@ export function Session({ title, items, progress, onMark, onReset, onExit }: Ses
       setResult(null);
     });
     input.current?.focus();
+    const upcoming = queue.at(index + 1)?.exercise;
+    if (upcoming?.dictation) setVoice(speak(upcoming.answer));
+    else stopSpeaking();
   };
 
   const acceptMine = () => {
@@ -129,7 +136,35 @@ export function Session({ title, items, progress, onMark, onReset, onExit }: Ses
         <p className="pb-2">{rule}</p>
       </details>
 
-      <p className="mt-4 mb-4 text-2xl font-bold text-balance">{exercise.prompt}</p>
+      {exercise.dictation ? (
+        <div className="my-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant="outline"
+              className="h-16 bg-white text-base"
+              onClick={() => setVoice(speak(exercise.answer))}
+            >
+              <Volume2 className="size-5" /> Escuchar
+            </Button>
+            <Button
+              variant="outline"
+              className="h-16 bg-white text-base"
+              onClick={() => setVoice(speak(exercise.answer, { slow: true }))}
+            >
+              <Turtle className="size-5" /> Despacio
+            </Button>
+          </div>
+          {voice !== "ok" && (
+            <p role="alert" className="mt-3 rounded-xl bg-amber-100 p-3 text-sm">
+              {voice === "missing"
+                ? "Este móvil no tiene una voz en chino. Instálala en los ajustes, en la parte de texto a voz."
+                : "La voz en chino de este móvil necesita conexión. Descárgala en los ajustes, en la parte de texto a voz, para usarla en el avión."}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="mt-4 mb-4 text-2xl font-bold text-balance">{exercise.prompt}</p>
+      )}
 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <input
@@ -174,6 +209,7 @@ export function Session({ title, items, progress, onMark, onReset, onExit }: Ses
               mark="missing"
             />
             <p className="mt-1 text-stone-700">{exercise.pinyin}</p>
+            {exercise.dictation && <p className="mt-1 text-stone-700">{exercise.prompt}</p>}
           </div>
         )}
       </div>

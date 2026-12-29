@@ -16,6 +16,9 @@ export interface Result {
 const isSignificant = (char: string) => /[\p{L}\p{N}]/u.test(char);
 const significant = (text: string) => Array.from(text).filter(isSignificant);
 
+/** 他, 她 and 它 cannot be told apart by ear. */
+const bySound = (chars: string[]) => chars.map((char) => (/[她它]/.test(char) ? "他" : char));
+
 /** Marks which characters of both texts belong to their longest common subsequence. */
 function diff(typed: string[], expected: string[]) {
   const lengths = Array.from({ length: typed.length + 1 }, () =>
@@ -51,9 +54,10 @@ function mark(text: string, oks: boolean[]): MarkedChar[] {
 
 /** Compares against every accepted answer and explains the closest one. */
 export function checkAnswer(typedText: string, exercise: Exercise): Result {
-  const typed = significant(typedText);
+  const normalize = exercise.dictation ? bySound : (chars: string[]) => chars;
+  const typed = normalize(significant(typedText));
   const candidates = [exercise.answer, ...exercise.alternatives].map((text) => {
-    const expected = significant(text);
+    const expected = normalize(significant(text));
     const result = diff(typed, expected);
     return { text, ...result, mistakes: typed.length + expected.length - 2 * result.matches };
   });
